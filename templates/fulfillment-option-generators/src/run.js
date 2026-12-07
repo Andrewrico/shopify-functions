@@ -9,19 +9,19 @@ export function run(input) {
 
     const { deliveryPoints } = JSON.parse(body);
 
-    // Providers and service points are deduplicated into the `references` block
+    // Providers and pickup points are deduplicated into the `references` block
     // and referenced from operations by their handle, to keep the payload small.
     const provider = buildProvider();
-    const servicePoints = deliveryPoints.map(buildServicePoint);
+    const pickupPoints = deliveryPoints.map(buildPickupPoint);
 
-    // Generate one fulfillment option per service point, for every input package.
+    // Generate one fulfillment option per pickup point, for every input package.
     const operations = packages.flatMap((pkg) =>
-        servicePoints.map((servicePoint) => ({
+        pickupPoints.map((pickupPoint) => ({
             fulfillmentOptionAdd: {
                 packageHandle: pkg.handle,
-                title: servicePoint.name,
+                title: pickupPoint.name,
                 providerHandle: provider.handle,
-                destinationHandle: servicePoint.handle,
+                destinationHandle: pickupPoint.handle,
                 cost: null,
                 metafields: [],
             },
@@ -31,7 +31,7 @@ export function run(input) {
     return {
         references: {
             providers: [provider],
-            servicePoints,
+            pickupPoints,
         },
         operations,
     };
@@ -46,12 +46,12 @@ function buildProvider() {
     };
 }
 
-function buildServicePoint(externalApiDeliveryPoint) {
+function buildPickupPoint(externalApiDeliveryPoint) {
     const { addressComponents } = externalApiDeliveryPoint.location;
     const geometry = externalApiDeliveryPoint.location.geometry.location;
 
     return {
-        handle: `service-point-${externalApiDeliveryPoint.pointId}`,
+        handle: `pickup-point-${externalApiDeliveryPoint.pointId}`,
         externalId: externalApiDeliveryPoint.pointId,
         name: externalApiDeliveryPoint.pointName,
         address1: `${addressComponents.streetNumber} ${addressComponents.route}`,
